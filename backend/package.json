@@ -1,0 +1,16 @@
+{
+  "name": "sqlflix-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node --no-warnings index.js",
+    "dev": "node --no-warnings --watch index.js",
+    "migrate:pg": "node --no-warnings migrate-sqlite-to-postgres.js",
+    "lint": "node --check index.js && node --check app.js && node --check db.js && node --check auth.js && node --check migrate-sqlite-to-postgres.js"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}
