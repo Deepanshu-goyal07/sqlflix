@@ -1,4 +1,4 @@
-import { createApiHandler } from '../backend/app.js';
+import { createApiHandler } from '../app.js';
 
 const { handleApi } = createApiHandler();
 

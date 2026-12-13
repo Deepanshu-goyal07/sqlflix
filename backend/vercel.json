@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/**/*.js": {
+      "includeFiles": "*.js"
+    }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/api/health" }
+  ]
+}

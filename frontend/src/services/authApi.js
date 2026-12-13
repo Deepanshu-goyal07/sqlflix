@@ -1,4 +1,5 @@
 const TOKEN_KEY = 'sqlflix_auth_token_v1';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 export function getStoredToken() {
   try {
@@ -29,7 +30,7 @@ async function request(path, { method = 'GET', body, token } = {}) {
 
   let res;
   try {
-    res = await fetch(path, {
+    res = await fetch(`${API_BASE}${path}`, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
