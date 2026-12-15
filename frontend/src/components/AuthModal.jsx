@@ -23,7 +23,7 @@ export default function AuthModal({
   initialMode = 'login',
   onClose,
   guestProgress,
-  stats = { completedCount: 0, totalEpisodes: 30, solvedCount: 0, totalQuestions: 85, totalXp: 0 },
+  stats = { completedCount: 0, totalEpisodes: 30, solvedCount: 0, totalQuestions: 116, totalXp: 0 },
 }) {
   const {
     user,
@@ -230,7 +230,7 @@ export default function AuthModal({
           {mode === 'login' && (
             <>
               <h2>Sign In</h2>
-              <p>Sync your episodes, 85 challenges, and XP across sessions.</p>
+              <p>Sync your episodes, 116 challenges, and XP across sessions.</p>
             </>
           )}
           {mode === 'signup' && (
