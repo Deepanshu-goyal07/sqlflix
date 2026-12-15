@@ -30,7 +30,8 @@ const TOPIC_ORDER = [
   'Basics',
   'Aggregations',
   'JOINs',
-  'CTEs & Subqueries',
+  'Subqueries',
+  'CTEs',
   'Window Functions',
   'DDL/DML/Optimization',
 ];
@@ -310,7 +311,7 @@ export default function PracticeArena({
                 style={{ width: `${(counts.easySolved / counts.easyTotal) * 100}%` }}
               />
             </div>
-            <div className="stat-sub">SELECT, WHERE, DISTINCT, Basic Joins</div>
+            <div className="stat-sub">Basics, Aggregations, JOINs, Subqueries &amp; Window</div>
           </button>
 
           <button
@@ -331,7 +332,7 @@ export default function PracticeArena({
                 style={{ width: `${(counts.medSolved / counts.medTotal) * 100}%` }}
               />
             </div>
-            <div className="stat-sub">HAVING, Anti-Joins, Subqueries, Running Sums</div>
+            <div className="stat-sub">HAVING, Anti-Joins, Subqueries, CTEs &amp; Window</div>
           </button>
 
           <button
