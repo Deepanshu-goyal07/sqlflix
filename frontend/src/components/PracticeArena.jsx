@@ -311,7 +311,7 @@ export default function PracticeArena({
                 style={{ width: `${(counts.easySolved / counts.easyTotal) * 100}%` }}
               />
             </div>
-            <div className="stat-sub">Basics, Aggregations, JOINs, Subqueries &amp; Window</div>
+            <div className="stat-sub">Basics, Aggs, JOINs, Subqueries, CTEs &amp; Window</div>
           </button>
 
           <button

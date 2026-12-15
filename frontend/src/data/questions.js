@@ -742,7 +742,7 @@ export const PRACTICE_QUESTIONS = [
     "relatedEpisodeId": "s3e1"
   },
 
-  // ==================== EASY • SUBQUERIES (3) ====================
+  // ==================== EASY • SUBQUERIES (5) ====================
   {
     "id": "q-easy-sub-1",
     "number": 47,
@@ -791,11 +791,125 @@ export const PRACTICE_QUESTIONS = [
     "patternHint": "Use NOT IN (SELECT ... FROM reviews).",
     "relatedEpisodeId": "s4e1"
   },
+  {
+    "id": "q-easy-sub-4",
+    "number": 50,
+    "difficulty": "Easy",
+    "topic": "Subqueries",
+    "xp": 130,
+    "title": "Movies Longer Than Average Movie Duration",
+    "prompt": "Find all Movies (type = 'Movie') whose duration_min is strictly greater than the average duration_min of all Movies. Return title_id, name, and duration_min, ordered by duration_min DESC, title_id ASC.",
+    "hint": "Use WHERE type = 'Movie' AND duration_min > (SELECT AVG(duration_min) FROM titles WHERE type = 'Movie').",
+    "starterCode": "SELECT title_id, name, duration_min\nFROM titles\nWHERE type = 'Movie'\n  AND duration_min > (\n    \n  )\n",
+    "solutionSql": "SELECT title_id, name, duration_min FROM titles WHERE type = 'Movie' AND duration_min > (SELECT AVG(duration_min) FROM titles WHERE type = 'Movie') ORDER BY duration_min DESC, title_id ASC;",
+    "ordered": true,
+    "requiredPattern": "\\(\\s*select\\s+avg\\(duration_min\\)",
+    "patternHint": "Use a scalar subquery comparing against AVG(duration_min) for Movies.",
+    "relatedEpisodeId": "s4e1"
+  },
+  {
+    "id": "q-easy-sub-5",
+    "number": 51,
+    "difficulty": "Easy",
+    "topic": "Subqueries",
+    "xp": 135,
+    "title": "Directors With 9.0+ Rated Titles (IN Subquery)",
+    "prompt": "Using an IN subquery on titles, return director_id, name, and country from directors who have directed at least one title with rating >= 9.0, ordered by director_id ASC.",
+    "hint": "WHERE director_id IN (SELECT director_id FROM titles WHERE rating >= 9.0 AND director_id IS NOT NULL).",
+    "starterCode": "SELECT director_id, name, country\nFROM directors\nWHERE director_id IN (\n  \n)\n",
+    "solutionSql": "SELECT director_id, name, country FROM directors WHERE director_id IN (SELECT director_id FROM titles WHERE rating >= 9.0 AND director_id IS NOT NULL) ORDER BY director_id ASC;",
+    "ordered": true,
+    "requiredPattern": "in\\s*\\(\\s*select\\s+director_id\\s+from\\s+titles",
+    "patternHint": "Use WHERE director_id IN (SELECT director_id FROM titles ...).",
+    "relatedEpisodeId": "s4e1"
+  },
 
-  // ==================== EASY • WINDOW FUNCTIONS (2) ====================
+  // ==================== EASY • CTES (5) ====================
+  {
+    "id": "q-easy-cte-1",
+    "number": 52,
+    "difficulty": "Easy",
+    "topic": "CTEs",
+    "xp": 130,
+    "title": "Recent 2024+ Hits CTE",
+    "prompt": "Create a CTE named recent_titles selecting title_id, name, genre, and rating from titles where release_year >= 2024. From recent_titles, select all 4 columns where rating >= 9.0, ordered by rating DESC, title_id ASC.",
+    "hint": "WITH recent_titles AS (SELECT title_id, name, genre, rating FROM titles WHERE release_year >= 2024) SELECT ... FROM recent_titles WHERE rating >= 9.0.",
+    "starterCode": "WITH recent_titles AS (\n  SELECT title_id, name, genre, rating\n  FROM titles\n  WHERE release_year >= 2024\n)\n",
+    "solutionSql": "WITH recent_titles AS (SELECT title_id, name, genre, rating FROM titles WHERE release_year >= 2024) SELECT title_id, name, genre, rating FROM recent_titles WHERE rating >= 9.0 ORDER BY rating DESC, title_id ASC;",
+    "ordered": true,
+    "requiredPattern": "\\bwith\\s+recent_titles\\s+as",
+    "patternHint": "Define the CTE using WITH recent_titles AS (...).",
+    "relatedEpisodeId": "s4e3"
+  },
+  {
+    "id": "q-easy-cte-2",
+    "number": 53,
+    "difficulty": "Easy",
+    "topic": "CTEs",
+    "xp": 135,
+    "title": "Long-Duration Genres CTE",
+    "prompt": "Using a CTE genre_stats that computes genre and ROUND(AVG(duration_min), 1) AS avg_min from titles grouped by genre, select genre and avg_min from genre_stats where avg_min >= 90, ordered by avg_min DESC, genre ASC.",
+    "hint": "WITH genre_stats AS (SELECT genre, ROUND(AVG(duration_min), 1) AS avg_min FROM titles GROUP BY genre) SELECT ... WHERE avg_min >= 90.",
+    "starterCode": "WITH genre_stats AS (\n  SELECT genre, ROUND(AVG(duration_min), 1) AS avg_min\n  FROM titles\n  GROUP BY genre\n)\n",
+    "solutionSql": "WITH genre_stats AS (SELECT genre, ROUND(AVG(duration_min), 1) AS avg_min FROM titles GROUP BY genre) SELECT genre, avg_min FROM genre_stats WHERE avg_min >= 90 ORDER BY avg_min DESC, genre ASC;",
+    "ordered": true,
+    "requiredPattern": "\\bwith\\s+genre_stats\\s+as",
+    "patternHint": "Use WITH genre_stats AS (...).",
+    "relatedEpisodeId": "s4e3"
+  },
+  {
+    "id": "q-easy-cte-3",
+    "number": 54,
+    "difficulty": "Easy",
+    "topic": "CTEs",
+    "xp": 135,
+    "title": "Active Subscriptions Summary CTE",
+    "prompt": "Write a CTE active_subs selecting sub_id, user_id, plan, and monthly_price from subscriptions where status = 'Active'. Then query active_subs to return plan, COUNT(*) AS sub_count, and ROUND(SUM(monthly_price), 2) AS plan_total, ordered by plan_total DESC, plan ASC.",
+    "hint": "Group active_subs by plan in the outer SELECT.",
+    "starterCode": "WITH active_subs AS (\n  SELECT sub_id, user_id, plan, monthly_price\n  FROM subscriptions\n  WHERE status = 'Active'\n)\n",
+    "solutionSql": "WITH active_subs AS (SELECT sub_id, user_id, plan, monthly_price FROM subscriptions WHERE status = 'Active') SELECT plan, COUNT(*) AS sub_count, ROUND(SUM(monthly_price), 2) AS plan_total FROM active_subs GROUP BY plan ORDER BY plan_total DESC, plan ASC;",
+    "ordered": true,
+    "requiredPattern": "\\bwith\\s+active_subs\\s+as",
+    "patternHint": "Define a CTE named active_subs.",
+    "relatedEpisodeId": "s4e3"
+  },
+  {
+    "id": "q-easy-cte-4",
+    "number": 55,
+    "difficulty": "Easy",
+    "topic": "CTEs",
+    "xp": 140,
+    "title": "Awarded Directors Title Count CTE",
+    "prompt": "Create a CTE top_directors selecting director_id and name from directors where awards >= 10, then LEFT JOIN top_directors (td) with titles (t) on director_id to return td.name AS director and COUNT(t.title_id) AS title_count, ordered by title_count DESC, td.name ASC.",
+    "hint": "WITH top_directors AS (...) SELECT td.name AS director, COUNT(t.title_id) AS title_count FROM top_directors td LEFT JOIN titles t ...",
+    "starterCode": "WITH top_directors AS (\n  SELECT director_id, name\n  FROM directors\n  WHERE awards >= 10\n)\n",
+    "solutionSql": "WITH top_directors AS (SELECT director_id, name FROM directors WHERE awards >= 10) SELECT td.name AS director, COUNT(t.title_id) AS title_count FROM top_directors td LEFT JOIN titles t ON td.director_id = t.director_id GROUP BY td.director_id, td.name ORDER BY title_count DESC, td.name ASC;",
+    "ordered": true,
+    "requiredPattern": "\\bwith\\s+top_directors\\s+as",
+    "patternHint": "Use WITH top_directors AS (...) and LEFT JOIN titles.",
+    "relatedEpisodeId": "s4e3"
+  },
+  {
+    "id": "q-easy-cte-5",
+    "number": 56,
+    "difficulty": "Easy",
+    "topic": "CTEs",
+    "xp": 140,
+    "title": "Completed Watches Per Device CTE",
+    "prompt": "Using a CTE completed_watches selecting watch_id, device, and minutes_watched from watch_history where completed = 1, aggregate completed_watches by device to return device, COUNT(*) AS completed_count, and SUM(minutes_watched) AS total_mins, ordered by completed_count DESC, device ASC.",
+    "hint": "WITH completed_watches AS (SELECT watch_id, device, minutes_watched FROM watch_history WHERE completed = 1) SELECT device, COUNT(*) AS completed_count, SUM(minutes_watched) AS total_mins FROM completed_watches GROUP BY device ...",
+    "starterCode": "WITH completed_watches AS (\n  SELECT watch_id, device, minutes_watched\n  FROM watch_history\n  WHERE completed = 1\n)\n",
+    "solutionSql": "WITH completed_watches AS (SELECT watch_id, device, minutes_watched FROM watch_history WHERE completed = 1) SELECT device, COUNT(*) AS completed_count, SUM(minutes_watched) AS total_mins FROM completed_watches GROUP BY device ORDER BY completed_count DESC, device ASC;",
+    "ordered": true,
+    "requiredPattern": "\\bwith\\s+completed_watches\\s+as",
+    "patternHint": "Use WITH completed_watches AS (...).",
+    "relatedEpisodeId": "s4e3"
+  },
+
+  // ==================== EASY • WINDOW FUNCTIONS (5) ====================
   {
     "id": "q-easy-win-1",
-    "number": 50,
+    "number": 57,
     "difficulty": "Easy",
     "topic": "Window Functions",
     "xp": 135,
@@ -811,7 +925,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-easy-win-2",
-    "number": 51,
+    "number": 58,
     "difficulty": "Easy",
     "topic": "Window Functions",
     "xp": 140,
@@ -825,11 +939,59 @@ export const PRACTICE_QUESTIONS = [
     "patternHint": "Use COUNT(*) OVER (PARTITION BY genre).",
     "relatedEpisodeId": "s5e1"
   },
+  {
+    "id": "q-easy-win-3",
+    "number": 59,
+    "difficulty": "Easy",
+    "topic": "Window Functions",
+    "xp": 140,
+    "title": "Highest Rating Per Catalog Type (MAX OVER)",
+    "prompt": "Return title_id, name, type, rating, and MAX(rating) OVER (PARTITION BY type) AS max_type_rating for all titles, ordered by title_id ASC.",
+    "hint": "Use MAX(rating) OVER (PARTITION BY type) AS max_type_rating.",
+    "starterCode": "SELECT title_id, name, type, rating,\n  MAX(rating) OVER (PARTITION BY type) AS max_type_rating\nFROM titles\n",
+    "solutionSql": "SELECT title_id, name, type, rating, MAX(rating) OVER (PARTITION BY type) AS max_type_rating FROM titles ORDER BY title_id ASC;",
+    "ordered": true,
+    "requiredPattern": "max\\(rating\\)\\s+over\\s*\\(\\s*partition\\s+by\\s+type",
+    "patternHint": "Use MAX(rating) OVER (PARTITION BY type).",
+    "relatedEpisodeId": "s5e1"
+  },
+  {
+    "id": "q-easy-win-4",
+    "number": 60,
+    "difficulty": "Easy",
+    "topic": "Window Functions",
+    "xp": 140,
+    "title": "Rank Directors by Awards (DENSE_RANK)",
+    "prompt": "Use DENSE_RANK() OVER (ORDER BY awards DESC) AS award_rank across all directors. Return director_id, name, awards, and award_rank, ordered by award_rank ASC, director_id ASC.",
+    "hint": "Use DENSE_RANK() OVER (ORDER BY awards DESC) AS award_rank.",
+    "starterCode": "SELECT director_id, name, awards,\n  DENSE_RANK() OVER (ORDER BY awards DESC) AS award_rank\nFROM directors\n",
+    "solutionSql": "SELECT director_id, name, awards, DENSE_RANK() OVER (ORDER BY awards DESC) AS award_rank FROM directors ORDER BY award_rank ASC, director_id ASC;",
+    "ordered": true,
+    "requiredPattern": "dense_rank\\(\\)\\s+over",
+    "patternHint": "Use DENSE_RANK() OVER (...).",
+    "relatedEpisodeId": "s5e2"
+  },
+  {
+    "id": "q-easy-win-5",
+    "number": 61,
+    "difficulty": "Easy",
+    "topic": "Window Functions",
+    "xp": 145,
+    "title": "Cumulative Director Awards (SUM OVER)",
+    "prompt": "Compute a cumulative sum of awards ordered by director_id ASC using SUM(awards) OVER (ORDER BY director_id ASC) AS running_awards. Return director_id, name, awards, and running_awards, ordered by director_id ASC.",
+    "hint": "Use SUM(awards) OVER (ORDER BY director_id ASC) AS running_awards.",
+    "starterCode": "SELECT director_id, name, awards,\n  SUM(awards) OVER (ORDER BY director_id ASC) AS running_awards\nFROM directors\n",
+    "solutionSql": "SELECT director_id, name, awards, SUM(awards) OVER (ORDER BY director_id ASC) AS running_awards FROM directors ORDER BY director_id ASC;",
+    "ordered": true,
+    "requiredPattern": "sum\\(awards\\)\\s+over",
+    "patternHint": "Use SUM(awards) OVER (...).",
+    "relatedEpisodeId": "s5e1"
+  },
 
   // ==================== MEDIUM • AGGREGATIONS (10) ====================
   {
     "id": "q-med-1",
-    "number": 52,
+    "number": 62,
     "difficulty": "Medium",
     "topic": "Aggregations",
     "xp": 160,
@@ -845,7 +1007,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-2",
-    "number": 53,
+    "number": 63,
     "difficulty": "Medium",
     "topic": "Aggregations",
     "xp": 170,
@@ -861,7 +1023,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-9",
-    "number": 54,
+    "number": 64,
     "difficulty": "Medium",
     "topic": "Aggregations",
     "xp": 160,
@@ -877,7 +1039,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-10",
-    "number": 55,
+    "number": 65,
     "difficulty": "Medium",
     "topic": "Aggregations",
     "xp": 165,
@@ -893,7 +1055,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-11",
-    "number": 56,
+    "number": 66,
     "difficulty": "Medium",
     "topic": "Aggregations",
     "xp": 170,
@@ -909,7 +1071,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-12",
-    "number": 57,
+    "number": 67,
     "difficulty": "Medium",
     "topic": "Aggregations",
     "xp": 175,
@@ -925,7 +1087,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-13",
-    "number": 58,
+    "number": 68,
     "difficulty": "Medium",
     "topic": "Aggregations",
     "xp": 175,
@@ -941,7 +1103,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-14",
-    "number": 59,
+    "number": 69,
     "difficulty": "Medium",
     "topic": "Aggregations",
     "xp": 180,
@@ -957,7 +1119,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-15",
-    "number": 60,
+    "number": 70,
     "difficulty": "Medium",
     "topic": "Aggregations",
     "xp": 180,
@@ -973,7 +1135,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-16",
-    "number": 61,
+    "number": 71,
     "difficulty": "Medium",
     "topic": "Aggregations",
     "xp": 185,
@@ -991,7 +1153,7 @@ export const PRACTICE_QUESTIONS = [
   // ==================== MEDIUM • JOINS (15) ====================
   {
     "id": "q-med-3",
-    "number": 62,
+    "number": 72,
     "difficulty": "Medium",
     "topic": "JOINs",
     "xp": 180,
@@ -1007,7 +1169,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-4",
-    "number": 63,
+    "number": 73,
     "difficulty": "Medium",
     "topic": "JOINs",
     "xp": 190,
@@ -1023,7 +1185,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-5",
-    "number": 64,
+    "number": 74,
     "difficulty": "Medium",
     "topic": "JOINs",
     "xp": 200,
@@ -1039,7 +1201,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-17",
-    "number": 65,
+    "number": 75,
     "difficulty": "Medium",
     "topic": "JOINs",
     "xp": 175,
@@ -1055,7 +1217,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-18",
-    "number": 66,
+    "number": 76,
     "difficulty": "Medium",
     "topic": "JOINs",
     "xp": 180,
@@ -1071,7 +1233,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-19",
-    "number": 67,
+    "number": 77,
     "difficulty": "Medium",
     "topic": "JOINs",
     "xp": 185,
@@ -1087,7 +1249,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-20",
-    "number": 68,
+    "number": 78,
     "difficulty": "Medium",
     "topic": "JOINs",
     "xp": 190,
@@ -1103,7 +1265,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-21",
-    "number": 69,
+    "number": 79,
     "difficulty": "Medium",
     "topic": "JOINs",
     "xp": 190,
@@ -1119,7 +1281,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-22",
-    "number": 70,
+    "number": 80,
     "difficulty": "Medium",
     "topic": "JOINs",
     "xp": 195,
@@ -1135,7 +1297,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-23",
-    "number": 71,
+    "number": 81,
     "difficulty": "Medium",
     "topic": "JOINs",
     "xp": 195,
@@ -1151,7 +1313,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-24",
-    "number": 72,
+    "number": 82,
     "difficulty": "Medium",
     "topic": "JOINs",
     "xp": 200,
@@ -1167,7 +1329,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-25",
-    "number": 73,
+    "number": 83,
     "difficulty": "Medium",
     "topic": "JOINs",
     "xp": 200,
@@ -1183,7 +1345,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-26",
-    "number": 74,
+    "number": 84,
     "difficulty": "Medium",
     "topic": "JOINs",
     "xp": 200,
@@ -1199,7 +1361,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-30",
-    "number": 75,
+    "number": 85,
     "difficulty": "Medium",
     "topic": "JOINs",
     "xp": 195,
@@ -1215,7 +1377,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-31",
-    "number": 76,
+    "number": 86,
     "difficulty": "Medium",
     "topic": "JOINs",
     "xp": 200,
@@ -1233,7 +1395,7 @@ export const PRACTICE_QUESTIONS = [
   // ==================== MEDIUM • SUBQUERIES (5) ====================
   {
     "id": "q-med-6",
-    "number": 77,
+    "number": 87,
     "difficulty": "Medium",
     "topic": "Subqueries",
     "xp": 200,
@@ -1249,7 +1411,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-7",
-    "number": 78,
+    "number": 88,
     "difficulty": "Medium",
     "topic": "Subqueries",
     "xp": 210,
@@ -1265,7 +1427,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-27",
-    "number": 79,
+    "number": 89,
     "difficulty": "Medium",
     "topic": "Subqueries",
     "xp": 185,
@@ -1281,7 +1443,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-28",
-    "number": 80,
+    "number": 90,
     "difficulty": "Medium",
     "topic": "Subqueries",
     "xp": 190,
@@ -1297,7 +1459,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-29",
-    "number": 81,
+    "number": 91,
     "difficulty": "Medium",
     "topic": "Subqueries",
     "xp": 195,
@@ -1315,7 +1477,7 @@ export const PRACTICE_QUESTIONS = [
   // ==================== MEDIUM • CTES (2) ====================
   {
     "id": "q-med-32",
-    "number": 82,
+    "number": 92,
     "difficulty": "Medium",
     "topic": "CTEs",
     "xp": 205,
@@ -1331,7 +1493,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-33",
-    "number": 83,
+    "number": 93,
     "difficulty": "Medium",
     "topic": "CTEs",
     "xp": 210,
@@ -1349,7 +1511,7 @@ export const PRACTICE_QUESTIONS = [
   // ==================== MEDIUM • WINDOW FUNCTIONS (8) ====================
   {
     "id": "q-med-8",
-    "number": 84,
+    "number": 94,
     "difficulty": "Medium",
     "topic": "Window Functions",
     "xp": 220,
@@ -1365,7 +1527,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-34",
-    "number": 85,
+    "number": 95,
     "difficulty": "Medium",
     "topic": "Window Functions",
     "xp": 205,
@@ -1381,7 +1543,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-35",
-    "number": 86,
+    "number": 96,
     "difficulty": "Medium",
     "topic": "Window Functions",
     "xp": 210,
@@ -1397,7 +1559,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-36",
-    "number": 87,
+    "number": 97,
     "difficulty": "Medium",
     "topic": "Window Functions",
     "xp": 215,
@@ -1413,7 +1575,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-37",
-    "number": 88,
+    "number": 98,
     "difficulty": "Medium",
     "topic": "Window Functions",
     "xp": 215,
@@ -1429,7 +1591,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-38",
-    "number": 89,
+    "number": 99,
     "difficulty": "Medium",
     "topic": "Window Functions",
     "xp": 220,
@@ -1445,7 +1607,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-39",
-    "number": 90,
+    "number": 100,
     "difficulty": "Medium",
     "topic": "Window Functions",
     "xp": 225,
@@ -1461,7 +1623,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-med-40",
-    "number": 91,
+    "number": 101,
     "difficulty": "Medium",
     "topic": "Window Functions",
     "xp": 230,
@@ -1479,7 +1641,7 @@ export const PRACTICE_QUESTIONS = [
   // ==================== HARD • AGGREGATIONS (1) ====================
   {
     "id": "q-hard-7",
-    "number": 92,
+    "number": 102,
     "difficulty": "Hard",
     "topic": "Aggregations",
     "xp": 400,
@@ -1497,7 +1659,7 @@ export const PRACTICE_QUESTIONS = [
   // ==================== HARD • JOINS (1) ====================
   {
     "id": "q-hard-4",
-    "number": 93,
+    "number": 103,
     "difficulty": "Hard",
     "topic": "JOINs",
     "xp": 360,
@@ -1515,7 +1677,7 @@ export const PRACTICE_QUESTIONS = [
   // ==================== HARD • SUBQUERIES (2) ====================
   {
     "id": "q-hard-16",
-    "number": 94,
+    "number": 104,
     "difficulty": "Hard",
     "topic": "Subqueries",
     "xp": 390,
@@ -1531,7 +1693,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-18",
-    "number": 95,
+    "number": 105,
     "difficulty": "Hard",
     "topic": "Subqueries",
     "xp": 400,
@@ -1549,7 +1711,7 @@ export const PRACTICE_QUESTIONS = [
   // ==================== HARD • CTES (5) ====================
   {
     "id": "q-hard-5",
-    "number": 96,
+    "number": 106,
     "difficulty": "Hard",
     "topic": "CTEs",
     "xp": 380,
@@ -1565,7 +1727,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-14",
-    "number": 97,
+    "number": 107,
     "difficulty": "Hard",
     "topic": "CTEs",
     "xp": 380,
@@ -1581,7 +1743,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-15",
-    "number": 98,
+    "number": 108,
     "difficulty": "Hard",
     "topic": "CTEs",
     "xp": 380,
@@ -1597,7 +1759,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-17",
-    "number": 99,
+    "number": 109,
     "difficulty": "Hard",
     "topic": "CTEs",
     "xp": 390,
@@ -1613,7 +1775,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-19",
-    "number": 100,
+    "number": 110,
     "difficulty": "Hard",
     "topic": "CTEs",
     "xp": 400,
@@ -1631,7 +1793,7 @@ export const PRACTICE_QUESTIONS = [
   // ==================== HARD • WINDOW FUNCTIONS (9) ====================
   {
     "id": "q-hard-1",
-    "number": 101,
+    "number": 111,
     "difficulty": "Hard",
     "topic": "Window Functions",
     "xp": 320,
@@ -1647,7 +1809,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-2",
-    "number": 102,
+    "number": 112,
     "difficulty": "Hard",
     "topic": "Window Functions",
     "xp": 340,
@@ -1663,7 +1825,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-3",
-    "number": 103,
+    "number": 113,
     "difficulty": "Hard",
     "topic": "Window Functions",
     "xp": 350,
@@ -1679,7 +1841,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-6",
-    "number": 104,
+    "number": 114,
     "difficulty": "Hard",
     "topic": "Window Functions",
     "xp": 380,
@@ -1695,7 +1857,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-9",
-    "number": 105,
+    "number": 115,
     "difficulty": "Hard",
     "topic": "Window Functions",
     "xp": 350,
@@ -1711,7 +1873,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-10",
-    "number": 106,
+    "number": 116,
     "difficulty": "Hard",
     "topic": "Window Functions",
     "xp": 360,
@@ -1727,7 +1889,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-11",
-    "number": 107,
+    "number": 117,
     "difficulty": "Hard",
     "topic": "Window Functions",
     "xp": 370,
@@ -1743,7 +1905,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-12",
-    "number": 108,
+    "number": 118,
     "difficulty": "Hard",
     "topic": "Window Functions",
     "xp": 370,
@@ -1759,7 +1921,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-13",
-    "number": 109,
+    "number": 119,
     "difficulty": "Hard",
     "topic": "Window Functions",
     "xp": 380,
@@ -1777,7 +1939,7 @@ export const PRACTICE_QUESTIONS = [
   // ==================== HARD • DDL/DML/OPTIMIZATION (7) ====================
   {
     "id": "q-hard-8",
-    "number": 110,
+    "number": 120,
     "difficulty": "Hard",
     "topic": "DDL/DML/Optimization",
     "xp": 450,
@@ -1794,7 +1956,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-20",
-    "number": 111,
+    "number": 121,
     "difficulty": "Hard",
     "topic": "DDL/DML/Optimization",
     "xp": 410,
@@ -1811,7 +1973,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-21",
-    "number": 112,
+    "number": 122,
     "difficulty": "Hard",
     "topic": "DDL/DML/Optimization",
     "xp": 420,
@@ -1828,7 +1990,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-22",
-    "number": 113,
+    "number": 123,
     "difficulty": "Hard",
     "topic": "DDL/DML/Optimization",
     "xp": 430,
@@ -1845,7 +2007,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-23",
-    "number": 114,
+    "number": 124,
     "difficulty": "Hard",
     "topic": "DDL/DML/Optimization",
     "xp": 440,
@@ -1862,7 +2024,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-24",
-    "number": 115,
+    "number": 125,
     "difficulty": "Hard",
     "topic": "DDL/DML/Optimization",
     "xp": 450,
@@ -1879,7 +2041,7 @@ export const PRACTICE_QUESTIONS = [
   },
   {
     "id": "q-hard-25",
-    "number": 116,
+    "number": 126,
     "difficulty": "Hard",
     "topic": "DDL/DML/Optimization",
     "xp": 480,
